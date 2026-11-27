@@ -1,0 +1,40 @@
+
+NH3 (g): 14 contributors, 89.6% listed, method-token 'theory share' 0.0%
+    47.6%  1/2 N2 (g) + 3/2 H2 (g) → NH3 (g)         ΔrH°(298.15 K) = -10.885 ± 0.010 kcal/mol      Larson 1923, Vanderzee 1972
+    24.3%  1/2 N2 (g) + 3/2 H2 (g) → NH3 (g)         ΔrH°(298.15 K) = -10.875 ± 0.014 kcal/mol      Schulz 1966, Vanderzee 1972
+     9.7%  1/2 N2 (g) + 3/2 H2 (g) → NH3 (g)         ΔrH°(298.15 K) = -10.910 ± 0.015 (×1.477) kca  Larson 1924, Vanderzee 1972
+     3.3%  1/2 N2 (g) + 3/2 H2 (g) → NH3 (g)         ΔrG°(635 K) = 20.084 ± 0.157 kJ/mol            Schulz 1966, 3rd Law
+     1.0%  N2 (g) + 3 H2O (cr,l) + 2 H+ (aq) → 3/2   ΔrH°(298.15 K) = 141.292 ± 0.119 kcal/mol      Vanderzee 1972c
+     1.0%  1/2 N2 (g) + 3/2 H2 (g) → NH3 (g)         ΔrG°(686 K) = 6.165 ± 0.068 kcal/mol           Larson 1923, 3rd Law, est unc
+
+NH2O (g): 20 contributors, 63.9% listed, method-token 'theory share' 8.6%
+    16.5%  NH3 (g) + H2O (g) → NH2O (g) + 3/2 H2 (g  ΔrH°(0 K) = 348.02 ± 1.5 kJ/mol                Klippenstein 2017
+    11.7%  NH2O (g) → N (g) + O (g) + 2 H (g)        ΔrH°(0 K) = 258.27 ± 0.35 (×1.215) kcal/mol    Karton 2017
+     7.9%  NH2O (g) → [NH2O]+ (g)                    ΔrH°(0 K) = 9.07 ± 0.01 eV                     Baker 1990
+     7.9%  NH2OH (g, trans) → [NH2O]+ (g) + H (g)    ΔrH°(0 K) = 12.39 ± 0.01 eV                    Kutina 1982
+     3.3%  NH2O (g) → N (g) + O (g) + 2 H (g)        ΔrH°(0 K) = 257.48 ± 0.80 kcal/mol             Dixon 2006
+     3.0%  NH2O (g) → HNOH (g, trans)                ΔrH°(0 K) = 7.52 ± 0.50 kcal/mol               Dixon 2006, est unc
+
+NOH (g): 12 contributors, 89.6% listed, method-token 'theory share' 15.3%
+    36.7%  HNO (g) → NOH (g)                         ΔrH°(0 K) = 25.82 ± 0.30 kcal/mol              Dixon 2006
+    25.7%  HNO (g) → NOH (g)                         ΔrH°(0 K) = 107.77 ± 1.5 kJ/mol                Klippenstein 2017
+    11.9%  NOH (g) → H (g) + N (g) + O (g)           ΔrH°(0 K) = 170.50 ± 0.50 (×1.067) kcal/mol    Dixon 2006
+     2.4%  NOH (g) → [NOH]+ (g)                      ΔrH°(0 K) = 9.792 ± 0.040 eV                   Ruscic W1RO
+     2.2%  HNO (g) → NOH (g)                         ΔrH°(0 K) = 25.58 ± 1.2 kcal/mol               Ruscic W1RO
+     1.9%  HNO (g) → NOH (g)                         ΔrH°(0 K) = 26.06 ± 1.3 kcal/mol               Ruscic G4
+
+NH3O (g): 15 contributors, 89.3% listed, method-token 'theory share' 43.4%
+    16.4%  NH3O (g) → N (g) + O (g) + 3 H (g)        ΔrH°(0 K) = 1291.0 ± 3.0 kJ/mol                Klopper 2010a
+    15.1%  NH2OH (g, trans) → NH3O (g)               ΔrH°(0 K) = 25.0 ± 0.7 kcal/mol                Klippenstein 2009, est unc
+    14.4%  NH2OH (g, trans) → NH3O (g)               ΔrH°(0 K) = 107.1 ± 3.0 kJ/mol                 Klopper 2010a
+     5.1%  NH2OH (g, trans) → NH3O (g)               ΔrH°(0 K) = 24.78 ± 1.2 kcal/mol               Ruscic W1RO
+     4.3%  NH2OH (g, trans) → NH3O (g)               ΔrH°(0 K) = 24.82 ± 1.3 kcal/mol               Ruscic G4
+     4.3%  NH2OH (g, trans) → NH3O (g)               ΔrH°(0 K) = 24.96 ± 1.3 kcal/mol               Ruscic CBS-n
+
+HNOH (g): 20 contributors, 79.7% listed, method-token 'theory share' 10.2%
+    30.3%  NH3 (g) + H2O (g) → HNOH (g, trans) + 3/  ΔrH°(0 K) = 378.46 ± 1.5 kJ/mol                Klippenstein 2017
+     9.5%  NH2O (g) → HNOH (g, trans)                ΔrH°(0 K) = 7.52 ± 0.50 kcal/mol               Dixon 2006, est unc
+     6.0%  HNOH (g, trans) → N (g) + O (g) + 2 H (g  ΔrH°(0 K) = 249.96 ± 0.80 kcal/mol             Dixon 2006
+     3.8%  HNOH (g, trans) → N (g) + H2O (g)         ΔrH°(0 K) = 31.0 ± 1.0 kcal/mol                Klippenstein 2009, est unc
+     3.8%  HNOH (g, trans) → H2 (g) + NO (g)         ΔrH°(0 K) = -2.0 ± 1.0 kcal/mol                Klippenstein 2009, est unc
+     3.8%  HNOH (g, trans) → HNO (g) + H (g)         ΔrH°(0 K) = 53.9 ± 1.0 kcal/mol                Klippenstein 2009, est unc

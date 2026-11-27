@@ -1,0 +1,90 @@
+parsed: ATcT 3346 rows, Burcat 3349 records, OBIGT aq 684, CODATA 151, Sander 6948 CAS numbers
+
+A. Gas dfG(298.15 K), kJ/mol. ATcT-corrected JANAF = dfG_JANAF + dfH_ATcT - dfH_JANAF; Burcat route = dfH_ATcT - T dfS(Burcat S)
+   species  dfH JANAF  dfH ATcT  +/-95%  dfG JANAF  ATcT-corr  Burcat rt  diff to JANAF dfG (eV)
+   H2O       -241.826  -241.806   0.022   -228.582   -228.562          -  +0.000
+   NH3        -45.898   -45.556   0.029    -16.367    -16.025          -  +0.004
+   NO          90.291    91.126   0.064     86.600     87.435          -  +0.009
+   NO2         33.095    34.054   0.064     51.258     52.217          -  +0.010
+   NHO         99.579   106.960   0.110    112.398    119.779    119.714  +0.076
+   NO2H       -78.827   -79.132   0.077    -43.934    -44.239          -  -0.003
+   NO3H      -134.306  -134.130   0.170    -73.941    -73.765          -  +0.002
+   NH2        190.372   186.030   0.110    199.846    195.504    195.443  -0.045
+   NH         376.560   358.800   0.160    370.565    352.805          -  -0.184
+   N          472.683   472.445   0.022    455.540    455.302          -  -0.002
+   OH          38.987    37.517   0.022     34.277     32.807          -  -0.015
+   NOH              -   215.010   0.780          -          -    224.779  
+   NH2O             -    64.050   0.620          -          -     92.514  
+   NHOH             -    94.430   0.830          -          -    122.904  
+   NH2OH            -   -43.440   0.420          -          -      3.712  
+   NH3O             -    61.000   1.300          -          -          -  
+   NH3O: ATcT dfH only (no JANAF or Burcat entropy) -> no experimental dfG
+   ATcT v1.202 enthalpy targets (kJ/mol, +/- 95%): species, dfH(0 K), dfH(298.15 K)
+     H2O     -238.903  -241.806 +/- 0.022
+     NH3      -38.563   -45.556 +/- 0.029
+     NO        90.622    91.126 +/- 0.064
+     NO2       36.861    34.054 +/- 0.064
+     NHO      109.930   106.960 +/- 0.110
+     NO2H     -72.988   -79.132 +/- 0.077
+     NO3H    -124.420  -134.130 +/- 0.170
+     NH2      188.920   186.030 +/- 0.110
+     NH       358.750   358.800 +/- 0.160
+     N        470.582   472.445 +/- 0.022
+     OH        37.278    37.517 +/- 0.022
+     NOH      217.890   215.010 +/- 0.780
+     NH2O      70.650    64.050 +/- 0.620
+     NHOH     101.270    94.430 +/- 0.830
+     NH2OH    -33.060   -43.440 +/- 0.420
+     NH3O      72.200    61.000 +/- 1.300
+
+B. Aqueous dfG(298.15 K), kJ/mol. H2O(l) from JANAF: -237.141
+   OBIGT v2.3.0 inorganic_aq.csv (formula, dfG, ref):
+     NO3-    -110.905  SH88
+     NO2-     -32.217  SH88
+     NH4+     -79.454  SH88
+     OH-     -157.297  SH88
+     NH3      -26.706  SHS89
+     HNO2     -50.626  SSWS97
+     HNO3    -103.470  SSWS97
+     NO       102.048  SSW01
+     N2O      113.386  SSW01
+     N2        18.188  SHS89
+     H2        17.723  SHS89
+     O2        16.544  SHS89
+     N2H5+     82.425  SSWS97
+     CO2     -385.974  PS01.1
+   Henry route: dfG(aq) = dfG(g) - RT ln(Hscp p0/c0), Sander v5.0.0, experimental types (L, M, V, R) only:
+     NH3    n=13 of types ['?', 'L', 'M', 'Q', 'T', 'X']  dG_solv median  -10.11, MAD 0.04  dfG(aq)   -26.133  OBIGT -26.706, diff +0.006 eV
+     HNO2   n= 5 of types ['?', 'L', 'M', 'T']  dG_solv median   -9.54, MAD 0.05  dfG(aq)   -53.783  OBIGT -50.626, diff -0.033 eV
+     NO     n= 9 of types ['?', 'C', 'L', 'M', 'Q', 'T']  dG_solv median   15.53, MAD 0.00  dfG(aq)   102.968  OBIGT 102.048, diff +0.010 eV
+     N2O    n=24 of types ['?', 'C', 'L', 'M', 'Q', 'X']  dG_solv median    9.25, MAD 0.00  dfG(aq)   113.425  OBIGT 113.386, diff +0.000 eV
+     NH2OH  types ['Q']: no experimental Henry constant or no gas dfG
+     N2H4   types ['V']: no experimental Henry constant or no gas dfG
+     HNO3   n= 2 of types ['?', 'R', 'T', 'V']  dG_solv median  -29.30, MAD 1.08  dfG(aq)  -103.066  OBIGT -103.470, diff +0.004 eV
+     NHO    types none: no experimental Henry constant or no gas dfG
+     NH2O   types none: no experimental Henry constant or no gas dfG
+
+C. CODATA Key Values dfG(298.15 K) = dfH - T dfS (ion convention: + z/2 S(H2), S(H+) = 0), kJ/mol:
+     NO3- (aq)  -110.794 +/- 0.417   OBIGT  -110.905 (diff -0.0012 eV)
+     NH4+ (aq)   -79.398 +/- 0.277   OBIGT   -79.454 (diff -0.0006 eV)
+     OH-  (aq)  -157.220 +/- 0.072   OBIGT  -157.297 (diff -0.0008 eV)
+     H2O  (l )  -237.140 +/- 0.041
+     NH3  (g )   -16.407 +/- 0.350
+
+D. pKa reconstructed from OBIGT aq dfG (+ JANAF H2O(l)) vs cvtypecorr data_dict:
+     HNO3  -1.303   (data_dict -1.3)
+     HNO2   3.225   (data_dict 3.29)
+     NH4+   9.241   (data_dict 9.24)
+     H2O   13.988   (data_dict 14.0)
+
+E. E0 (V vs SHE) reconstructed, reduction written with H+ and e- (dfG = 0):
+     NO3-/NO2-      0.8211   (0.832 NBS)
+     NO2-/NH4+      0.9009   (0.901 NBS)
+     NO3-/NH4+      0.8809   (0.884 NBS)
+     NO2-/NH3(aq)   0.8097   (0.8094 NBS aq)
+     NO2-/NH3(g)    0.7913   (0.792 typed)
+     NO3-/NO(g)     0.9533   (0.96 typed)
+     HNO2/NO(g)     1.0269   (0.996 typed)
+     H+/H2         -0.0000   (0 by definition)
+
+   NO3- formation with H3O+ charge reference, NH3(aq) + 4 H2O(l) -> NO3- + H3O+ + 4 H2(g): 6.5007 eV
