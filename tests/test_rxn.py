@@ -62,3 +62,46 @@ def test_acid_deprot_setters():
     assert rxn.delta_E == pytest.approx(delta_E_default)
     rxn.ref_acid_base_pair_and_pKa = ("NH4+", "NH3", 9.24)
     assert rxn.delta_E == pytest.approx(AcidDeprotReaction("test", "NO3H", "NO3-", -1.3, ref_acid_base_pair_and_pKa=("NH4+", "NH3", 9.24)).delta_E)
+
+
+def net_stoich(rxn):
+    """{species: products minus reactants coefficient}, zero terms dropped."""
+    net = {}
+    for sign, side in [(-1, rxn.reactants), (1, rxn.products)]:
+        for specie, coeff in side:
+            net[specie] = net.get(specie, 0) + sign * coeff
+    return {s: c for s, c in net.items() if c}
+
+
+@pytest.mark.parametrize("name, formula, expected", [
+    ("NO3-", [("N", 1), ("O", 3)], {"NH3": -1, "H2O": -4, "NO3-": 1, "H3O+": 1, "H2": 4}),
+    ("NH4+", [("N", 1), ("H", 4)], {"NH3": -1, "H3O+": -1, "NH4+": 1, "H2O": 1}),
+])
+def test_ion_formation(name, formula, expected):
+    assert net_stoich(FormationReaction(name, formula, 0.0)) == expected
+
+
+def test_reaction_attributes():
+    from cvtypecorr.data.rxn import AcidDeprotReaction, RedoxReaction, ThermoReaction
+    from cvtypecorr.data.pka import pka_to_delta_g
+    rxn = Reaction("w", [("H2", 1), ("O2", 0.5)], ["H2O"], -2.46)
+    assert (rxn.level, rxn.phases, rxn.tags, rxn.delta_E_unc) == ("G298", None, set(), None)
+    with pytest.raises(ValueError, match="level"):
+        Reaction("w", [("H2", 1), ("O2", 0.5)], ["H2O"], -2.46, level="G300")
+    thermo = ThermoReaction("w", [("H2", 1), ("O2", 0.5)], ["H2O"], -2.46, level="H298", delta_g_unc=0.01,
+                            phases={"H2": "g", "O2": "g", "H2O": "g"}, tags="theory_dominated")
+    assert (thermo.level, thermo.delta_E_unc, thermo.tags) == ("H298", 0.01, {"theory_dominated"})
+    assert FormationReaction("NO", [("N", 1), ("O", 1)], 0.9, level="H0K", tags=["a", "b"]).level == "H0K"
+    # e- needs no phase; a missing or unknown phase raises
+    she = [("H3O+", 2), ("e-", 2)], [("H2O", 2), ("H2", 1)]
+    redox = RedoxReaction("SHE", *she, 0.0, equilibrium_potential_unc=0.01, phases={"H3O+": "aq", "H2O": "l", "H2": "g"})
+    assert redox.level == "G298" and redox.delta_E_unc == pytest.approx(0.02)
+    with pytest.raises(ValueError, match="missing"):
+        RedoxReaction("SHE", *she, 0.0, phases={"H3O+": "aq", "H2O": "l"})
+    with pytest.raises(ValueError, match="bad"):
+        RedoxReaction("SHE", *she, 0.0, phases={"H3O+": "aq", "H2O": "l", "H2": "gas"})
+    acid = AcidDeprotReaction("NO3H pKa", "NO3H", "NO3-", -1.3, pKa_unc=0.1)
+    assert acid.ref_acid_base_pair_and_pKa == ("H3O+", "H2O", 0.0)
+    assert acid.level == "G298" and acid.delta_E_unc == pytest.approx(pka_to_delta_g(0.1))
+    acid.T = 350.0
+    assert acid.delta_E_unc == pytest.approx(pka_to_delta_g(0.1, T=350.0))

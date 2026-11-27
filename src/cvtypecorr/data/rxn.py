@@ -13,11 +13,22 @@ def resolve_specie_set(specie_set: list[str | tuple[str, int]]):
                 resolved_specie_set.append(tuple(specie))
     return resolved_specie_set
 
+LEVELS = ("H0K", "H298", "G298")
+PHASES = ("g", "l", "aq")
+
 class Reaction:
-    def __init__(self, name, reactants, products, delta_E):
+    def __init__(self, name, reactants, products, delta_E, level="G298", phases=None, tags=None, delta_E_unc=None):
+        if level not in LEVELS:
+            raise ValueError(f"level must be one of {LEVELS}, got {level!r}")
         self.name = name
         reactants = resolve_specie_set(reactants)
         products = resolve_specie_set(products)
+        if phases is not None:
+            bad = {s: p for s, p in phases.items() if p not in PHASES}
+            # e- has no phase; zero-coefficient terms (FormationReaction can leave some) need none
+            missing = [s for s, c in remove_atomless_species(reactants + products) if c and s not in phases]
+            if bad or missing:
+                raise ValueError(f"phases must be in {PHASES} for every species but e- (bad: {bad}, missing: {missing})")
         charge_balance = get_charge_balance(reactants, products)
         if charge_balance != 0:
             raise ValueError(f"Reaction is not charge balanced. Charge balance: {charge_balance}")
@@ -28,6 +39,10 @@ class Reaction:
         self.reactants = reactants
         self.products = products
         self.delta_E = delta_E
+        self.delta_E_unc = delta_E_unc  # 1 sigma of delta_E, eV
+        self.level = level
+        self.phases = phases
+        self.tags = {tags} if isinstance(tags, str) else set(tags or ())
 
 def get_name_and_charge(specie_name):
     if "-" in specie_name:
@@ -86,14 +101,17 @@ def get_num_electrons(reactants, products):
     return n_elec_reactants - n_elec_products
 
 class RedoxReaction(Reaction):
-    def __init__(self, name, reactants, products, equilibrium_potential, v0: float | None = None):
+    def __init__(self, name, reactants, products, equilibrium_potential, v0: float | None = None,
+                 equilibrium_potential_unc: float | None = None, phases=None, tags=None):
         if v0 is None:
             v0 = v0_SHE_CANDLE
         self._v0 = v0
-        super().__init__(name, reactants, products, 0.0)
+        super().__init__(name, reactants, products, 0.0, phases=phases, tags=tags)
         self.electrons = get_num_electrons(self.reactants, self.products)
         self.equilibrium_potential = equilibrium_potential
         self.delta_E = eq_pot_to_electronless_reduction_energy(self.equilibrium_potential, self.electrons, self.v0)
+        if equilibrium_potential_unc is not None:
+            self.delta_E_unc = equilibrium_potential_unc * abs(self.electrons)
 
     @property
     def v0(self):
@@ -104,22 +122,26 @@ class RedoxReaction(Reaction):
         self._v0 = new_v0
         self.delta_E = eq_pot_to_electronless_reduction_energy(self.equilibrium_potential, self.electrons, self._v0)
 
-from cvtypecorr.data.pka import data_dict, pka_to_delta_g, T_def
+from cvtypecorr.data.pka import pka_to_delta_g, T_def
 
 class AcidDeprotReaction(Reaction):
-    def __init__(self, name, acid, base, pKa, ref_acid_base_pair_and_pKa: tuple[str, str, float] | None = None, T: float | None = None):
+    def __init__(self, name, acid, base, pKa, ref_acid_base_pair_and_pKa: tuple[str, str, float] | None = None, T: float | None = None,
+                 pKa_unc: float | None = None, phases=None, tags=None):
         if ref_acid_base_pair_and_pKa is None:
-            ref_acid_base_pair_and_pKa = ("H3O+", "H2O", data_dict["H3O+"])
+            ref_acid_base_pair_and_pKa = ("H3O+", "H2O", 0.0)  # convention: pKa(H3O+/H2O) = 0 defines the pKa scale
         if T is None:
             T = T_def
         self._T = T
         reactants = [acid, ref_acid_base_pair_and_pKa[1]]
         products = [base, ref_acid_base_pair_and_pKa[0]]
         delta_g = pka_to_delta_g(pKa, n_protons=1, T=T) - pka_to_delta_g(ref_acid_base_pair_and_pKa[2], n_protons=1, T=T)
-        super().__init__(name, reactants, products, delta_g)
+        super().__init__(name, reactants, products, delta_g, phases=phases, tags=tags)
         self.acid = acid
         self.base = base
         self.pKa = pKa
+        self.pKa_unc = pKa_unc
+        if pKa_unc is not None:
+            self.delta_E_unc = pka_to_delta_g(pKa_unc, n_protons=1, T=T)
         self._ref_acid_base_pair_and_pKa = ref_acid_base_pair_and_pKa
 
     @property
@@ -130,6 +152,8 @@ class AcidDeprotReaction(Reaction):
     def T(self, new_T):
         self._T = new_T
         self.delta_E = pka_to_delta_g(self.pKa, n_protons=1, T=self._T) - pka_to_delta_g(self.ref_acid_base_pair_and_pKa[2], n_protons=1, T=self._T)
+        if self.pKa_unc is not None:
+            self.delta_E_unc = pka_to_delta_g(self.pKa_unc, n_protons=1, T=self._T)
 
     @property
     def ref_acid_base_pair_and_pKa(self):
@@ -143,8 +167,8 @@ class AcidDeprotReaction(Reaction):
     
 
 class ThermoReaction(Reaction):
-    def __init__(self, name, reactants, products, delta_g):
-        super().__init__(name, reactants, products, delta_g)
+    def __init__(self, name, reactants, products, delta_g, level="G298", delta_g_unc: float | None = None, phases=None, tags=None):
+        super().__init__(name, reactants, products, delta_g, level=level, phases=phases, tags=tags, delta_E_unc=delta_g_unc)
         self.delta_g = delta_g
 
 class ReferenceSpecie:
@@ -165,15 +189,21 @@ reference_species = {
     "C": ReferenceSpecie("C", "CH4"),
 }
 
+# Ions are formed with H3O+ as the charge reference; the SHE couple fixes its correction
+CHARGE_REFERENCE = "H3O+"
+
 def get_cur_reactants_formula_dict(reactants: list[tuple[str, int | float]]):
-    # reactants must be a list of species in reference_species
+    # reactants must be a list of species in reference_species, or CHARGE_REFERENCE
     formula = {}
     for specie_name, coeff in reactants:
-        ref_specie = [p for p in reference_species.values() if p.name == specie_name]
-        if len(ref_specie) == 0:
-            raise ValueError(f"Specie {specie_name} not found in reference species")
-        ref_specie = ref_specie[0]
-        for el, el_coeff in ref_specie.formula:
+        if specie_name == CHARGE_REFERENCE:
+            ref_formula = Composition(get_specie_name(specie_name)).as_dict().items()
+        else:
+            ref_specie = [p for p in reference_species.values() if p.name == specie_name]
+            if len(ref_specie) == 0:
+                raise ValueError(f"Specie {specie_name} not found in reference species")
+            ref_formula = ref_specie[0].formula
+        for el, el_coeff in ref_formula:
             formula[el] = formula.get(el, 0) + el_coeff * coeff
     return formula
 
@@ -196,8 +226,12 @@ def get_all_els(formula: list[tuple[str, int | float]]):
     return all_els
 
 class FormationReaction(ThermoReaction):
-    def __init__(self, name, formula, delta_g, el_by_priority: list | None = None):
-        all_els = get_all_els(formula)
+    def __init__(self, name, formula, delta_g, el_by_priority: list | None = None, level="G298",
+                 delta_g_unc: float | None = None, phases=None, tags=None):
+        charge = get_specie_charge(name)
+        # an ion starts from charge x H3O+, whose O and H the element loop then balances
+        reactants = [(CHARGE_REFERENCE, charge)] if charge else []
+        all_els = get_all_els(formula) | set(get_cur_reactants_formula_dict(reactants))
         if el_by_priority is None:
             els = list(all_els)
             Zs = [Element(el).Z for el in els]
@@ -206,7 +240,6 @@ class FormationReaction(ThermoReaction):
             assert set(el_by_priority) == all_els, f"Provided el_by_priority does not match the elements in the formula (missing {all_els - set(el_by_priority)}, extra {set(el_by_priority) - all_els})"
         self.el_by_priority = el_by_priority
         products = [(name, 1)]
-        reactants = []
         cur_formula_dict = get_cur_reactants_formula_dict(reactants)
         finished = formula_dict_is_formula(cur_formula_dict, formula)
         while not finished:
@@ -221,7 +254,7 @@ class FormationReaction(ThermoReaction):
                 ref_coeff = delta_coeff / next(p[1] for p in ref_formula if p[0] == el)
                 reactants.append((ref_specie.name, ref_coeff))
                 finished = formula_dict_is_formula(get_cur_reactants_formula_dict(reactants), formula)
-        super().__init__(name, reactants, products, delta_g)
+        super().__init__(name, reactants, products, delta_g, level=level, delta_g_unc=delta_g_unc, phases=phases, tags=tags)
 
 
 def mu_to_voltage(mu, v0=v0_SHE_CANDLE):
