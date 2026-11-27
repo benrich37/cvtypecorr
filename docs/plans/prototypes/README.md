@@ -23,6 +23,8 @@ export NO3RR_EX=$(cd ../no3rr_ex/examples/no3rr_corrections && pwd)
     a refit, and the DFT side assembled per thermochemical level.
   - `t_frame.py` runs the real data under the user's decisions: the H2/H2O/NH3 frame, the closure couples in the
     fit, and leave-one-out errors, with and without vibrations.
+  - `t_package.py` reruns the real-data checks on the package `cvtypecorr.fit.lsq`: the square fit in the old frame
+    against `data/research_reference.json` (to 1e-8), then `t_frame.py`.
   - `t_ads_api.py`, `t_ads_charge.py` and `t_ads_v0.py` cover `../../adsorbate_corrections.md`: the
     charge-weighted label API, adsorbate charges from the cached electron counts, and the v0 sensitivity of the
     FeN4-i steps under four label schemes.
