@@ -15,4 +15,9 @@ dependencies = [
     "numpy",
     "scipy",
     "pymatgen",
+    "pooch",
+    "polars",
 ]
+
+[tool.pytest.ini_options]
+markers = ["network: uses the pinned downloads (from the cache, else fetched; skipped when neither works)"]

@@ -31,7 +31,7 @@ def test_collection_redox():
 def test_collection_acid():
     acid = "NO3H"
     base = "NO3-"
-    pka = pka_ref_dict[acid]
+    pka = -1.3  # test value: this tests the mechanism, not the data
     delta_pka = -1
     rxn1 = AcidDeprotReaction("test1", acid, base, pka)
     grounded_species = [acid, "H3O+", "H2O"]
