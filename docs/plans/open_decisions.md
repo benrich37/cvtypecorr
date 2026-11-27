@@ -34,6 +34,13 @@ The questions come from:
   from OBIGT (experimental_data.md 5.5), research `get_collection`'s pKa-based links (NO2-, OH-) change, and its
   first pKa lookup needs the network or a filled cache (`CVTYPECORR_DATA_DIR`). Research code itself stays
   unchanged until the expansion is finished (user, 2026-11-27).
+  - Measured after the merge (2026-11-27): `get_collection()` still runs. NO2- moves from -0.426 to -0.4295 eV
+    and NH3 from -0.768 to -0.7723 eV; everything downstream of NO2- in the NH chain moves by up to 4 meV.
+  - The old pKa's were NO3H -1.3, NO2H 3.29, H2O 14.0 and NH4+ 9.24. The new ones are -1.303, 3.225, 13.988 and
+    9.241.
+  - For the same reason, the research-agreement asserts of `examples/no3rr_corrections` (branch
+    `no3rr-correction-example`) will fail against this code until research migrates.
+- A redox row recorded in `LSQCollection` keeps the `v0` it had when it was recorded. Set `v0` before recording.
 
 ## Decided (2026-11-27)
 
