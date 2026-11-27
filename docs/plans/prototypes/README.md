@@ -33,6 +33,18 @@ export NO3RR_EX=$(cd ../no3rr_ex/examples/no3rr_corrections && pwd)
   - `v0_shift.py` and `v0_steps.py`: the v0 sensitivity of free species and of FeN4-i steps.
   - `electrons_drawn.py`: the electron counts per step.
   - `ext.py`: a PDF-to-text helper (needs `pypdf`).
+- `review/`: the reviewer's checks behind the "Reviewer notes" in `../open_decisions.md`.
+  - They read the research cache (`~/vs/research/NO3_ads_gen/anl/...`) and the calcs on `/Volumes/Ext4TB`.
+  - Run them from inside `review/`: `gaps.py`, `two_rows.py` and `redundant.py` exec `levels_check.py` or `gaps.py` by
+    relative path.
+  - `levels_check.py`: H0K vs H298 corrections (question 1), the three NO routes (question 3), and the entropy gaps
+    against JANAF.
+  - `gas_vs_aq.py`: errors from carrying a gas-phase correction into solution (question 2).
+  - `ddec_vs_count.py`: DDEC6 charges against electron counts (question 11).
+  - `gaps.py`: the gaps between the neutral and anion corrections.
+  - `redundant.py`: closure couples from the same table (questions 9 and 10).
+  - `two_rows.py`: a gas row and a solution row under one label. Since the `LSQCollection` same-name fix it raises
+    `ValueError` unless the two rows have different names.
 - `data_probes/`: the data agent's checks of the experimental sources.
   - `probe_sources.py` downloads the pinned sources (ATcT v1.202, OBIGT v2.3.0 and the others in
     `../experimental_data.md`) into `--cache`, checks their sha256 and prints the dfG, pKa and E0 values the plan

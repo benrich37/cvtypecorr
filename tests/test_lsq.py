@@ -222,6 +222,9 @@ def test_rerecord_and_refit():
     assert len(c.rows) == 4 and c.rows["NO3H"][1] == 1.23
     with pytest.raises(ValueError, match="different reaction"):
         c.apply_correction(ThermoReaction("NO3H", [("NH3", 1)], [("NH3", 1)], 0.0), 0.0)
+    gas = {s: "g" for s, _ in form.reactants + form.products}
+    with pytest.raises(ValueError, match="different reaction"):  # same species and name, other phase: not a re-recording
+        c.apply_correction(FormationReaction("NO3H", [("N", 1), ("O", 3), ("H", 1)], -0.8, phases=gas), 1.0)
     r1 = c.fit()
     r2 = c.fit()
     assert r2.species == r1.species and r2.corrections == pytest.approx(r1.corrections, abs=1e-12)

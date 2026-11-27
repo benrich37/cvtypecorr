@@ -39,7 +39,8 @@ class LSQCollection(Collection):
         if overwrite is not None:
             self.corrections.pop(overwrite, None)
         old = self.rows.get(rxn.name)
-        if old is not None and (old[0].reactants, old[0].products) != (rxn.reactants, rxn.products):
+        same = lambda r: (r.reactants, r.products, r.phases, r.level)  # a gas and an aq row of one species differ only in phases
+        if old is not None and same(old[0]) != same(rxn):
             raise ValueError(f"A different reaction named {rxn.name!r} is already recorded")
         self.rows[rxn.name] = (rxn, self.dft_reaction_energy(rxn) if dft_nrg is None else dft_nrg)
 
