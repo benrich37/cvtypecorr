@@ -1,3 +1,5 @@
+import numpy as np
+from cvtypecorr.data.rxn import get_specie_charge, get_specie_name
 from cvtypecorr.data.rxn import (
     Reaction, RedoxReaction, ThermoReaction, 
     v0_SHE_CANDLE, eq_pot_to_electronless_reduction_energy, 
@@ -19,15 +21,29 @@ class Collection:
     def get_reaction_correction(self, rxn: Reaction, zero_on_missing: bool = False):
         return self._get_reaction_correction(rxn.reactants, rxn.products, zero_on_missing=zero_on_missing)
     
+    def charge_states(self, label: str) -> list[tuple[float, float]]:
+        """(charge, correction) of every correction with the same base name as label, e- excluded, sorted by charge."""
+        base = get_specie_name(label)
+        return sorted((get_specie_charge(s), c) for s, c in self.corrections.items() if s != "e-" and get_specie_name(s) == base)
+
+    def get_correction(self, label: str, q: float | None = None) -> float:
+        """corrections[label] if q is None; else linear in q between the charge states, clamped at the ends."""
+        if q is None:
+            return self.corrections[label]
+        states = self.charge_states(label)
+        if not states:
+            raise KeyError(f"no correction for any charge state of {get_specie_name(label)}")
+        return float(np.interp(q, *zip(*states)))  # np.interp clamps outside the range and returns a lone state as is
+
     def _get_reaction_correction(self, reactants, products, zero_on_missing: bool):
         corr = 0.0
         for sign, collection in zip([-1, 1], [reactants, products]):
-            for specie, coef in collection:
-                if specie in self.corrections:
-                    corr += sign*self.corrections[specie]*coef
-                else:
+            for specie, coef, *q in collection:  # (label, coeff) or (label, coeff, q) for a charge-weighted label
+                try:
+                    corr += sign*self.get_correction(specie, *q)*coef
+                except KeyError:
                     if not zero_on_missing:
-                        raise ValueError(f"Specie {specie} not found in corrections collection")
+                        raise ValueError(f"Specie {specie} not found in corrections collection") from None
         return corr
 
     def apply_correction(self, rxn: Reaction, dft_nrg: float, overwrite: str | None = None):
