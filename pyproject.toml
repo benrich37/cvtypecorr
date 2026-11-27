@@ -16,6 +16,7 @@ dependencies = [
     "scipy",
     "pymatgen",
     "pooch",
+    "polars",
 ]
 
 [tool.pytest.ini_options]
